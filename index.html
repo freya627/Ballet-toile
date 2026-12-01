@@ -553,6 +553,46 @@ function redeemReward(id){
  pointData.total-=item.cost;pointData.redeemed.push({id:item.id,name:item.name,cost:item.cost,date:dateKey()});
  save('balletPoints',pointData);renderPoints();renderRewards();
 }
+const cecchettiWeekPlan = [
+ {day:'星期日',theme:'La Récapitulation（每週總複習）',focus:'Musicalité（音樂性與節奏）',tasks:[
+  {name:'Plié（蹲／屈膝）複習',desc:'以舒服的小幅度複習膝蓋方向與站姿穩定，不追求蹲得很深。'},
+  {name:'Battement tendu（擦地伸展）複習',desc:'慢慢擦出、收回，注意腳尖沿地板移動。'},
+  {name:'Rond de jambe à terre（地面繞腿）複習',desc:'扶穩支撐物，在舒服範圍內讓腳尖貼地畫弧線。'},
+  {name:'Chassé（追步）步伐複習',desc:'先以慢速小步認識腳步順序，不加跳躍。'},
+  {name:'Musicalité（音樂性）數拍',desc:'聽一段熟悉的音樂，輕聲數拍或拍手，找出樂句的開始與結尾。'},
+  {name:'Carnet de danse（舞蹈學習紀錄）',desc:'寫下本週最熟悉的一個動作，以及下週想再理解的一個術語。'}
+ ]},
+ {day:'星期一',theme:'Les Assemblés（併腿跳）',focus:'Aplomb（身體垂直與穩定）',tasks:[
+  {name:'Demi-plié（半蹲）',desc:'扶穩支撐物，小幅屈膝；膝蓋方向與腳尖一致，不勉強蹲深。'},
+  {name:'Battement tendu（擦地伸展）',desc:'腳尖沿地板慢慢擦出再收回，保持身體穩定。'},
+  {name:'Assemblé（併腿跳）術語認識',desc:'認識動作名稱與腳步路徑；目前只看圖或分解概念，不自行練跳。'}
+ ]},
+ {day:'星期二',theme:'Les Petits Battements（小擊腿）',focus:'Épaulement（身體與肩線協調）',tasks:[
+  {name:'Petit battement（小擊腿）術語認識',desc:'認識小幅度快速動作的概念與節奏；先觀察示範，不快速甩動腿部。'},
+  {name:'Épaulement（身體與肩線協調）',desc:'以自然站姿練習頭部、肩線與手臂方向的柔和協調，不扭轉關節。'}
+ ]},
+ {day:'星期三',theme:'Les Ronds de Jambe（繞腿）',focus:'En dehors / En dedans（向外／向內）',tasks:[
+  {name:'Rond de jambe à terre（地面繞腿）',desc:'扶穩支撐物，腳尖貼地畫小弧線，只在舒服範圍內活動。'},
+  {name:'Rond de jambe en l’air（空中繞腿）術語認識',desc:'認識空中繞腿的路徑與名稱；暫時不自行練習高難度版本。'},
+  {name:'Pirouette（單足旋轉）準備概念',desc:'認識身體軸線與視線定位的用途；今天不做旋轉練習。'}
+ ]},
+ {day:'星期四',theme:'Les Jetés（拋擲／跳躍類動作）',focus:'Transfert du poids（重心轉移）',tasks:[
+  {name:'Transfert du poids（重心轉移）',desc:'雙腳穩穩踩地，慢慢把重量由一腳移向另一腳，不踮腳、不急著移動。'},
+  {name:'Chassé（追步）',desc:'以慢速小步認識腳步順序，先不加入跳躍或快速連接。'}
+ ]},
+ {day:'星期五',theme:'La Batterie（擊腿技巧）',focus:'Coordination（協調）',tasks:[
+  {name:'Entrechat（擊腿跳）術語認識',desc:'認識名稱與節奏特色，可用拍手數拍；不自行嘗試擊腿跳。'},
+  {name:'Brisé（碎步擊腿跳）術語認識',desc:'觀察動作示範並辨認名稱；實際跳躍需由芭蕾老師指導。'}
+ ]},
+ {day:'星期六',theme:'L’Adage et le Grand Allegro（慢板與大跳組合）',focus:'Ballon（跳躍的輕盈感）',tasks:[
+  {name:'Port de bras（手臂運行）',desc:'慢慢練習手臂從一個位置移到另一個位置，肩膀保持放鬆。'},
+  {name:'Demi-plié（半蹲）',desc:'扶穩支撐物，小幅屈膝，注意膝蓋與腳尖方向一致。'},
+  {name:'Battement tendu（擦地伸展）',desc:'左右腳輪流慢慢擦出、收回，保持身體穩定。'},
+  {name:'Développé（控制伸展腿）術語與路徑',desc:'認識腿部逐步伸展的路徑；不追求高度，不拉扯或勉強抬腿。'},
+  {name:'Grand Allegro（大跳組合）觀察',desc:'觀察舞者如何配合音樂與空間移動；目前不自行練大跳。'},
+  {name:'Ballon（跳躍的輕盈感）概念',desc:'認識芭蕾中輕盈、控制與落地安靜的概念，不用跳躍測試。'}
+ ]}
+];
 function renderTodayUnsafe(){
  const day=dayIndex(), isWeekend=[0,6].includes(day); const plan=document.getElementById('weekPlan'); const dayNameAll=['星期日','星期一','星期二','星期三','星期四','星期五','星期六'][day];const makeupToday=Object.entries(calendarEvents).filter(([source,e])=>e.makeupDate===dateKey());const inspiration=document.getElementById('practiceInspiration');const showInspiration=!isLessonCancelled(dateKey());inspiration.style.display=showInspiration?'grid':'none';if(showInspiration){const cards=['每一次專心練習，都在替夢想添上一顆星。','不必一次做到完美；穩定、耐心，就是今天的進步。','把注意力放回呼吸、音樂和自己的節奏。妳正在累積實力。','今天練習一小步，也是在向夢想靠近一小步。'];document.getElementById('encouragementText').textContent=cards[(new Date(dateKey()+'T12:00:00').getDate()+day)%cards.length];}
  if(isLessonCancelled(dateKey())){const ev=calendarEventFor(dateKey());plan.innerHTML=`<h2>${dayNameAll}・今日課程已取消 🌷</h2><p>${escapeHtml(ev?.note||calendarTypeLabel(ev?.type))}。今天安心處理其他事情，不需要補課，也不會扣點。可以到「月曆安排」修改或清除標註。</p>`;document.getElementById('lessonHeading').textContent='今日課程｜已取消';document.getElementById('todayLessons').innerHTML='<div class="empty">📅 這一天已在月曆標註為取消課程。休息不扣點，也不用補練。</div>';document.getElementById('resetToday').style.display='none';}
@@ -567,6 +607,8 @@ function renderTodayUnsafe(){
  const cards=terms.map((term,i)=>{const e=balletAtlas.entries.find(x=>x.term===term);if(!e)return '';const label=i===0?'練習中':i===1?'基礎・新項目':'進階・新項目';return '<div class="lesson" data-atlas-term="'+escapeHtml(term)+'" data-required-course-item="true"><div class="time">'+(i+1)+'/5</div><div style="flex:1"><strong>'+escapeHtml(e.term)+' · '+escapeHtml(e.zh)+' <span class="tag">'+label+'</span></strong><p>'+escapeHtml(e.desc)+'</p><p class="small">目前狀態：'+escapeHtml(atlasLearningState[term]||'未學習')+'</p><button class="btn primary" onclick="openAtlasEntry('+JSON.stringify(term).replace(/"/g,'&quot;')+')">前往圖鑑標記進度</button></div></div>';}).join('<hr style="border:0;border-top:1px solid var(--line);margin:13px 0">');
  document.getElementById('todayLessons').innerHTML=cards+(generated.missing?'<div class="empty">'+escapeHtml(generated.missing)+'</div>':'');
  if(!isWeekend&&!isBoostDay){document.getElementById('todayLessons').innerHTML+='<hr style="border:0;border-top:1px solid var(--line);margin:13px 0"><div class="lesson"><div class="time">平日</div><div style="flex:1"><strong>溫和舒展、呼吸與週末動作複習</strong><p>依身體感受進行舒服的活動與呼吸，不強壓、不彈震；複習週末學過的動作時，以安全、熟悉的基本功為主。</p></div></div>';}
+ const cecchetti=cecchettiWeekPlan[day];
+ document.getElementById('todayLessons').innerHTML+='<hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><div class="cecchetti-week"><h3>🩰 切凱蒂學派七日任務｜'+cecchetti.day+'</h3><p><strong>'+cecchetti.theme+'</strong><br>主題重點：'+cecchetti.focus+'</p>'+cecchetti.tasks.map((task,i)=>'<div class="lesson"><div class="time">'+(i+1)+'/'+cecchetti.tasks.length+'</div><div style="flex:1"><strong>'+escapeHtml(task.name)+'</strong><p>'+escapeHtml(task.desc)+'</p></div></div>').join('<hr style="border:0;border-top:1px solid var(--line);margin:10px 0">')+'<p class="small">安全提醒：沒有老師指導時，跳躍、擊腿跳、旋轉及較高難度的空中動作只認識術語與觀察示範，不自行嘗試。練習以穩定、舒服、無痛為原則。</p></div>';
 }
  const atlasAdds=load('balletAtlasTodayAdds',{});
  const todaysAtlasAdds=Array.isArray(atlasAdds[dateKey()])?atlasAdds[dateKey()]:[];
