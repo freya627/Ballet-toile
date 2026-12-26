@@ -310,8 +310,7 @@ function ensureDailyAtlasPlan(key){
  const plans=load('balletDailyAtlasPlans',{}),existing=Array.isArray(plans[key])?plans[key]:[];
  const status=e=>atlasLearningState[e.term]||'未學習';
  const find=term=>balletAtlas.entries.find(e=>e.term===term);
- const valid=existing.length===5&&existing.every(term=>!!find(term));
- if(valid)return {terms:existing,missing:''};
+ if(existing.length===5&&existing.every(term=>!!find(term)))return {terms:existing,missing:''};
  const previous=new Set(Object.entries(plans).filter(([d])=>d!==key).slice(-3).flatMap(([,terms])=>Array.isArray(terms)?terms:[]));
  const choose=(pool,count,exclude=new Set())=>pool.filter(e=>!exclude.has(e.term)).sort(()=>Math.random()-.5).slice(0,count);
  const legacyAtlasNames={positions:'Première position',tendu:'Battement tendu',releve:'Relevé',plie:'Plié',rond:'Rond de jambe à terre',developpe:'Développé',saute:'Sauté',passe:'Passé',degage:'Battement dégagé',portdebras:'Port de bras',grandbattement:'Grand battement'};
@@ -321,17 +320,23 @@ function ensureDailyAtlasPlan(key){
  const practicePool=balletAtlas.entries.filter(e=>status(e)==='練習中');
  const basicPool=balletAtlas.entries.filter(e=>atlasDifficulty(e)==='基礎'&&status(e)==='未學習');
  const advancedPool=balletAtlas.entries.filter(e=>atlasDifficulty(e)==='進階'&&status(e)==='未學習');
- const practice=choose(practicePool,1);
- const used=new Set(practice.map(e=>e.term));
- let basic=choose(basicPool.filter(e=>!previous.has(e.term)),1,used);
- if(basic.length<1)basic=choose(basicPool,1,used);
- basic.forEach(e=>used.add(e.term));
- let advanced=choose(advancedPool.filter(e=>!previous.has(e.term)),3,used);
- if(advanced.length<3)advanced=choose(advancedPool,3,used);
- const selected=[...practice,...basic,...advanced].map(e=>e.term);
- if(selected.length===5){plans[key]=selected;save('balletDailyAtlasPlans',plans);return {terms:selected,missing:''};}
+ const selected=[];
+ const add=(pool,count)=>{const chosen=choose(pool.filter(e=>!selected.includes(e)),count);selected.push(...chosen);};
+ add(practicePool,1);
+ add(basicPool.filter(e=>!previous.has(e.term)),1);
+ if(selected.length<2)add(basicPool,2-selected.length);
+ add(advancedPool.filter(e=>!previous.has(e.term)),3);
+ if(selected.length<5)add(advancedPool,5-selected.length);
+ // If a learner has not tagged the exact legacy mix, keep the daily lesson available:
+ // fill remaining places with any not-yet-mastered Atlas entries, never mastered entries.
+ if(selected.length<5){
+  const unmastered=balletAtlas.entries.filter(e=>status(e)!=='已學會'&&!selected.includes(e));
+  add(unmastered,5-selected.length);
+ }
+ const terms=selected.slice(0,5).map(e=>e.term);
+ if(terms.length===5){plans[key]=terms;save('balletDailyAtlasPlans',plans);return {terms,missing:''};}
  delete plans[key];save('balletDailyAtlasPlans',plans);
- return {terms:[],missing:'目前還不能排滿五個：需要 1 個已標示「練習中」的圖鑑項目、1 個「基礎／未學習」，以及 3 個「進階／未學習」。請先到動作圖鑑設定狀態；不會拿已學會的動作補數量。'};
+ return {terms:[],missing:'目前可安排的未學會圖鑑項目不足五個。請到動作圖鑑新增或調整未學習項目；已學會的動作不會被拿來補數量。'};
 }
 function openAtlasEntry(term){
  const entry=balletAtlas.entries.find(e=>e.term===term);if(!entry)return;
